@@ -1,32 +1,26 @@
-<div class="slds-container_x-large slds-container_center slds-p-around_large slds-theme_default">
-  <div class="slds-page-header slds-m-bottom_large">
-    <div class="slds-page-header__row">
-      <div class="slds-page-header__col-title">
-        <div class="slds-media">
-          <div class="slds-media__body">
-            <div class="slds-page-header__name">
-              <div class="slds-page-header__name-title">
-                <h1>
-                  <span class="slds-page-header__title slds-truncate" title="Tax Modelling App">India Income Tax Modelling App</span>
-                </h1>
-              </div>
-            </div>
-            <p class="slds-page-header__name-meta">Compare Old vs New Tax Regimes (Includes Budget 2024 updates)</p>
-          </div>
-        </div>
+<div class="app-background">
+  <div class="slds-container_x-large slds-container_center slds-p-around_large">
+    
+    <!-- Hero Header -->
+    <div class="hero-header slds-m-bottom_x-large slds-p-around_x-large">
+      <div class="hero-content">
+        <h1 class="hero-title">India Income Tax Modeller</h1>
+        <p class="hero-subtitle">Based on the latest New Tax Regime (Budget 2024-25)</p>
+      </div>
+      <div class="hero-badge">
+        <span>FY 2024-25</span>
       </div>
     </div>
+
+    <app-tax-input (compute)="onCompute($event)"></app-tax-input>
+
+    <app-tax-summary 
+      [regime]="taxResult">
+    </app-tax-summary>
+
+    <app-tax-charts 
+      [regime]="taxResult">
+    </app-tax-charts>
+    
   </div>
-
-  <app-tax-input (compute)="onCompute($event)"></app-tax-input>
-
-  <app-tax-comparison 
-    [oldRegime]="oldRegimeResult" 
-    [newRegime]="newRegimeResult">
-  </app-tax-comparison>
-
-  <app-tax-charts 
-    [oldRegime]="oldRegimeResult" 
-    [newRegime]="newRegimeResult">
-  </app-tax-charts>
 </div>
