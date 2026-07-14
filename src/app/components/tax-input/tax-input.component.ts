@@ -1,130 +1,144 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { IncomeDetails, Deductions } from '../../models/tax-data.model';
+import { IncomeDetails } from '../../models/tax-data.model';
 
 @Component({
   selector: 'app-tax-input',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   template: `
-    <div class="slds-box slds-theme_default slds-m-bottom_medium">
-      <div class="slds-text-heading_medium slds-m-bottom_medium">Tax Inputs</div>
-      <form [formGroup]="taxForm" (ngSubmit)="calculate()">
+    <div class="glass-panel slds-p-around_large slds-m-bottom_x-large">
+      <div class="slds-text-heading_medium slds-m-bottom_medium title-gradient">Income Details</div>
+      <form [formGroup]="taxForm">
         
-        <!-- FY Selector -->
-        <div class="slds-form-element slds-m-bottom_small">
-          <label class="slds-form-element__label" for="fy">Financial Year</label>
-          <div class="slds-form-element__control">
-            <div class="slds-select_container">
-              <select class="slds-select" id="fy" formControlName="fy">
-                <option value="2024-25">FY 2024-25 (Budget 2024)</option>
-                <option value="2023-24">FY 2023-24</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
         <div class="slds-grid slds-gutters slds-wrap">
-          <!-- Income Section -->
           <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
-            <div class="slds-text-title_caps slds-m-bottom_small slds-m-top_medium">Income Details</div>
-            
-            <div class="slds-form-element slds-m-bottom_x-small" formGroupName="income">
-              <label class="slds-form-element__label">Salary Income (Gross)</label>
+            <div class="slds-form-element slds-m-bottom_small">
+              <label class="slds-form-element__label custom-label">Salary Income (Gross)</label>
               <div class="slds-form-element__control">
-                <input type="number" class="slds-input" formControlName="salaryIncome" />
+                <input type="number" class="slds-input custom-input" formControlName="salaryIncome" />
               </div>
             </div>
 
-            <div class="slds-form-element slds-m-bottom_x-small" formGroupName="income">
-              <label class="slds-form-element__label">Business / Professional Income</label>
+            <div class="slds-form-element slds-m-bottom_small">
+              <label class="slds-form-element__label custom-label">Business / Professional Income</label>
               <div class="slds-form-element__control">
-                <input type="number" class="slds-input" formControlName="businessIncome" />
+                <input type="number" class="slds-input custom-input" formControlName="businessIncome" />
               </div>
             </div>
 
-            <div class="slds-form-element slds-m-bottom_x-small" formGroupName="income">
-              <label class="slds-form-element__label">Rental Income</label>
+            <div class="slds-form-element slds-m-bottom_small">
+              <label class="slds-form-element__label custom-label">Rental Income</label>
               <div class="slds-form-element__control">
-                <input type="number" class="slds-input" formControlName="rentalIncome" />
-              </div>
-            </div>
-
-            <div class="slds-form-element slds-m-bottom_x-small" formGroupName="income">
-              <label class="slds-form-element__label">Interest Income</label>
-              <div class="slds-form-element__control">
-                <input type="number" class="slds-input" formControlName="interestIncome" />
-              </div>
-            </div>
-
-            <div class="slds-form-element slds-m-bottom_x-small" formGroupName="income">
-              <label class="slds-form-element__label">Capital Gains</label>
-              <div class="slds-form-element__control">
-                <input type="number" class="slds-input" formControlName="capitalGains" />
+                <input type="number" class="slds-input custom-input" formControlName="rentalIncome" />
               </div>
             </div>
           </div>
 
-          <!-- Deductions Section -->
           <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
-            <div class="slds-text-title_caps slds-m-bottom_small slds-m-top_medium">Deductions (Chapter VI-A)</div>
+            <div class="slds-form-element slds-m-bottom_small">
+              <label class="slds-form-element__label custom-label">Interest Income</label>
+              <div class="slds-form-element__control">
+                <input type="number" class="slds-input custom-input" formControlName="interestIncome" />
+              </div>
+            </div>
+
+            <div class="slds-form-element slds-m-bottom_small">
+              <label class="slds-form-element__label custom-label">Capital Gains</label>
+              <div class="slds-form-element__control">
+                <input type="number" class="slds-input custom-input" formControlName="capitalGains" />
+              </div>
+            </div>
             
-            <div class="slds-form-element slds-m-bottom_x-small" formGroupName="deductions">
-              <label class="slds-form-element__label">Section 80C (LIC, PPF, EPF, etc.)</label>
-              <div class="slds-form-element__control">
-                <input type="number" class="slds-input" formControlName="section80C" />
-              </div>
-            </div>
-
-            <div class="slds-form-element slds-m-bottom_x-small" formGroupName="deductions">
-              <label class="slds-form-element__label">Section 80D (Health Insurance)</label>
-              <div class="slds-form-element__control">
-                <input type="number" class="slds-input" formControlName="section80D" />
-              </div>
-            </div>
-
-            <div class="slds-form-element slds-m-bottom_x-small" formGroupName="deductions">
-              <label class="slds-form-element__label">Other Deductions (80E, 80G, etc.)</label>
-              <div class="slds-form-element__control">
-                <input type="number" class="slds-input" formControlName="otherDeductions" />
-              </div>
+            <div class="slds-m-top_large info-box">
+              <span class="slds-icon_container slds-icon-utility-info slds-m-right_x-small"></span>
+              Note: Under the New Tax Regime, a standard deduction of ₹75,000 is automatically applied to Salary Income.
             </div>
           </div>
-        </div>
-
-        <div class="slds-m-top_medium">
-          <button type="submit" class="slds-button slds-button_brand">Calculate Tax</button>
         </div>
       </form>
     </div>
   `,
-  styles: []
+  styles: [`
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .glass-panel:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    }
+
+    .title-gradient {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .custom-label {
+      font-weight: 600;
+      color: #4a5568;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .custom-input {
+      border-radius: 8px;
+      border: 2px solid #e2e8f0;
+      padding: 10px 16px;
+      font-size: 1rem;
+      transition: all 0.2s ease;
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .custom-input:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+      outline: none;
+    }
+
+    .info-box {
+      background: linear-gradient(to right, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+      border-left: 4px solid #667eea;
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.85rem;
+      color: #4a5568;
+      font-weight: 500;
+    }
+  `]
 })
-export class TaxInputComponent {
-  @Output() compute = new EventEmitter<{income: IncomeDetails, deductions: Deductions, fy: string}>();
+export class TaxInputComponent implements OnInit {
+  @Output() compute = new EventEmitter<IncomeDetails>();
 
   taxForm: FormGroup;
 
   constructor(private fb: FormBuilder) {
     this.taxForm = this.fb.group({
-      fy: ['2024-25'],
-      income: this.fb.group({
-        salaryIncome: [1200000],
-        businessIncome: [0],
-        rentalIncome: [0],
-        interestIncome: [0],
-        capitalGains: [0]
-      }),
-      deductions: this.fb.group({
-        section80C: [150000],
-        section80D: [0],
-        otherDeductions: [0]
-      })
+      financialYear: ['2024-25'],
+      salaryIncome: [1200000],
+      businessIncome: [0],
+      rentalIncome: [0],
+      interestIncome: [0],
+      capitalGains: [0]
     });
   }
 
-  calculate() {
+  ngOnInit() {
     this.compute.emit(this.taxForm.value);
+    
+    this.taxForm.valueChanges.subscribe(value => {
+      this.compute.emit(value);
+    });
   }
 }
