@@ -7,27 +7,35 @@ import { TaxResult } from '../../models/tax-data.model';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="summary-container slds-m-bottom_x-large" *ngIf="regime">
+    <div class="summary-container" *ngIf="regime">
       <div class="slds-grid slds-gutters slds-wrap">
         
         <!-- Main Highlight -->
-        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+        <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-3 slds-m-bottom_large">
           <div class="highlight-card">
             <div class="highlight-title">Total Tax Liability</div>
             <div class="highlight-value">{{ regime.totalTaxLiability | currency:'INR':'symbol':'1.0-0' }}</div>
             <div class="highlight-subtitle">
               {{ regime.monthlyTaxLiability | currency:'INR':'symbol':'1.0-0' }} / month
             </div>
-            <div class="highlight-rate">
-              Effective Rate: {{ regime.effectiveTaxRate | number:'1.2-2' }}%
+            
+            <div class="slds-m-top_large">
+              <div class="highlight-rate">
+                Effective Tax Rate: {{ regime.effectiveTaxRate | number:'1.2-2' }}%
+              </div>
+            </div>
+            
+            <div class="info-tooltip slds-m-top_medium">
+              <span class="slds-icon_container slds-icon-utility-info slds-m-right_x-small"></span>
+              You pay approx. ₹{{ (regime.totalTaxLiability / 100).toFixed(0) }} in tax for every ₹100 earned.
             </div>
           </div>
         </div>
 
         <!-- Breakdown Details -->
-        <div class="slds-col slds-size_1-of-1 slds-medium-size_2-of-3">
+        <div class="slds-col slds-size_1-of-1 slds-large-size_2-of-3 slds-m-bottom_large">
           <div class="breakdown-card">
-            <div class="slds-text-heading_small slds-m-bottom_medium title-gradient">Tax Calculation Breakdown</div>
+            <div class="slds-text-heading_small slds-m-bottom_large title-gradient">Tax Calculation Breakdown</div>
             
             <dl class="custom-dl">
               <div class="dl-row">
@@ -43,12 +51,15 @@ import { TaxResult } from '../../models/tax-data.model';
                 <dd>{{ regime.taxableIncome | currency:'INR':'symbol':'1.0-0' }}</dd>
               </div>
               
-              <div class="dl-row slds-m-top_medium">
-                <dt>Tax on Income</dt>
-                <dd>{{ regime.taxOnIncome | currency:'INR':'symbol':'1.0-0' }}</dd>
+              <div class="dl-row slds-m-top_large">
+                <dt>Tax on Income (Before Relief)</dt>
+                <dd>{{ regime.taxOnIncome + regime.rebate87A | currency:'INR':'symbol':'1.0-0' }}</dd>
               </div>
               <div class="dl-row text-green">
-                <dt>Rebate 87A</dt>
+                <dt>
+                  Rebate 87A 
+                  <span *ngIf="regime.rebate87A === 0" class="mini-hint">(Income > 7L)</span>
+                </dt>
                 <dd>- {{ regime.rebate87A | currency:'INR':'symbol':'1.0-0' }}</dd>
               </div>
               <div class="dl-row">
@@ -67,12 +78,8 @@ import { TaxResult } from '../../models/tax-data.model';
     </div>
   `,
   styles: [`
-    .summary-container {
-      perspective: 1000px;
-    }
-
     .highlight-card {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
       border-radius: 16px;
       padding: 32px 24px;
       color: white;
@@ -81,21 +88,19 @@ import { TaxResult } from '../../models/tax-data.model';
       display: flex;
       flex-direction: column;
       justify-content: center;
-      box-shadow: 0 15px 35px rgba(118, 75, 162, 0.3);
-      transition: transform 0.3s ease;
-    }
-
-    .highlight-card:hover {
-      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+      position: relative;
+      overflow: hidden;
     }
 
     .highlight-title {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 1px;
-      opacity: 0.9;
+      opacity: 0.8;
       margin-bottom: 12px;
+      color: #a0aec0;
     }
 
     .highlight-value {
@@ -103,75 +108,92 @@ import { TaxResult } from '../../models/tax-data.model';
       font-weight: 800;
       line-height: 1.2;
       margin-bottom: 8px;
+      background: linear-gradient(to right, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .highlight-subtitle {
       font-size: 1.2rem;
       font-weight: 500;
-      opacity: 0.85;
-      margin-bottom: 16px;
+      opacity: 0.9;
     }
 
     .highlight-rate {
-      background: rgba(255, 255, 255, 0.2);
-      backdrop-filter: blur(4px);
-      padding: 6px 16px;
-      border-radius: 20px;
       display: inline-block;
-      align-self: center;
+      background: rgba(102, 126, 234, 0.2);
+      border: 1px solid rgba(102, 126, 234, 0.5);
+      padding: 8px 16px;
+      border-radius: 20px;
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+    }
+    
+    .info-tooltip {
+      font-size: 0.85rem;
+      color: #a0aec0;
+      font-weight: 500;
     }
 
     .breakdown-card {
-      background: rgba(255, 255, 255, 0.8);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: white;
       border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.5);
-      padding: 24px 32px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      padding: 32px;
       height: 100%;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
     }
 
     .title-gradient {
-      background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      font-weight: 700;
+      font-weight: 800;
+      color: #1a202c;
       border-bottom: 2px solid #e2e8f0;
-      padding-bottom: 12px;
+      padding-bottom: 16px;
+      font-size: 1.2rem;
     }
 
     .custom-dl {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 16px;
     }
 
     .dl-row {
       display: flex;
       justify-content: space-between;
-      font-size: 1.05rem;
+      font-size: 1.1rem;
       color: #4a5568;
     }
 
     .dl-row dt {
       font-weight: 500;
+      display: flex;
+      align-items: center;
     }
 
     .dl-row dd {
-      font-weight: 600;
+      font-weight: 700;
       font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
     }
 
     .total-row {
-      border-top: 1px dashed #cbd5e0;
-      padding-top: 12px;
-      margin-top: 4px;
-      font-size: 1.2rem;
-      font-weight: 700;
-      color: #2d3748;
+      border-top: 2px dashed #cbd5e0;
+      padding-top: 16px;
+      margin-top: 8px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #1a202c;
+    }
+    
+    .mini-hint {
+      font-size: 0.75rem;
+      background: #edf2f7;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 8px;
+      font-weight: 600;
+      color: #718096;
     }
 
     .text-red { color: #e53e3e; }

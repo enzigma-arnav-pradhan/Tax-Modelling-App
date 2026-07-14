@@ -7,6 +7,12 @@ export interface IncomeDetails {
   capitalGains: number;
 }
 
+export interface SlabBreakdown {
+  label: string;
+  amount: number;
+  rate: string;
+}
+
 export interface TaxResult {
   grossIncome: number;
   standardDeduction: number;
@@ -18,4 +24,5 @@ export interface TaxResult {
   totalTaxLiability: number;
   monthlyTaxLiability: number;
   effectiveTaxRate: number;
+  slabBreakdown: SlabBreakdown[];
 }

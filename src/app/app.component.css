@@ -2,72 +2,86 @@
 
 .app-background {
   min-height: 100vh;
-  background-color: #f7fafc;
-  background-image: 
-    radial-gradient(at 0% 0%, hsla(253,16%,7%,0) 0, transparent 50%), 
-    radial-gradient(at 50% 0%, hsla(225,39%,30%,0.05) 0, transparent 50%), 
-    radial-gradient(at 100% 0%, hsla(339,49%,30%,0.05) 0, transparent 50%);
+  background-color: #f0f4f8; /* Soft slate/blue-gray background */
   font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
 }
 
-.hero-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border-radius: 20px;
-  color: white;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  box-shadow: 0 20px 40px rgba(118, 75, 162, 0.25);
-  position: relative;
-  overflow: hidden;
+.top-nav {
+  background: white;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
 
-.hero-header::before {
-  content: '';
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 60%);
-  transform: rotate(30deg);
-  pointer-events: none;
-}
-
-.hero-content {
-  position: relative;
-  z-index: 1;
-}
-
-.hero-title {
-  font-size: 2.5rem;
+.nav-title {
+  font-size: 1.4rem;
   font-weight: 800;
-  line-height: 1.2;
-  margin-bottom: 8px;
-  letter-spacing: -1px;
+  color: #1a202c;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
 }
 
-.hero-subtitle {
-  font-size: 1.1rem;
-  font-weight: 500;
-  opacity: 0.9;
+.nav-subtitle {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #718096;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
-.hero-badge {
-  background: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(8px);
+.portal-link {
+  display: inline-block;
+  background-color: #f7fafc;
+  border: 1px solid #e2e8f0;
+  color: #4a5568;
   padding: 8px 16px;
-  border-radius: 24px;
-  font-weight: 700;
+  border-radius: 8px;
+  font-weight: 600;
   font-size: 0.9rem;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  position: relative;
-  z-index: 1;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.portal-link:hover {
+  background-color: #edf2f7;
+  color: #2b6cb0;
+  border-color: #cbd5e0;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.dashboard-sidebar {
+  position: sticky;
+  top: 100px; /* offset by nav height + padding */
+}
+
+.dashboard-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
 }
 
 /* Base resets to match Inter font */
 :host {
   font-family: 'Inter', sans-serif;
   color: #2d3748;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+  .dashboard-sidebar {
+    position: relative;
+    top: 0;
+  }
 }

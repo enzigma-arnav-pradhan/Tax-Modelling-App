@@ -9,16 +9,38 @@ import { TaxResult } from '../../models/tax-data.model';
   standalone: true,
   imports: [CommonModule, NgChartsModule],
   template: `
-    <div class="glass-panel slds-p-around_large slds-m-bottom_x-large" *ngIf="regime">
-      <div class="slds-text-heading_medium slds-m-bottom_large slds-text-align_center title-gradient">Income Distribution</div>
+    <div *ngIf="regime" class="slds-grid slds-gutters slds-wrap">
       
-      <div class="chart-container">
-        <canvas baseChart 
-          [data]="doughnutChartData" 
-          [options]="doughnutChartOptions" 
-          [type]="'doughnut'">
-        </canvas>
+      <!-- Slab Breakdown Bar Chart -->
+      <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-m-bottom_x-large">
+        <div class="glass-panel slds-p-around_large" style="height: 100%;">
+          <div class="slds-text-heading_medium slds-m-bottom_large title-gradient">Tax by Income Slab</div>
+          <p class="slds-m-bottom_medium text-muted">A breakdown of the tax you are paying in each specific tax bracket.</p>
+          <div class="chart-container">
+            <canvas baseChart 
+              [data]="barChartData" 
+              [options]="barChartOptions" 
+              [type]="'bar'">
+            </canvas>
+          </div>
+        </div>
       </div>
+
+      <!-- Overall Income Distribution Doughnut Chart -->
+      <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-m-bottom_x-large">
+        <div class="glass-panel slds-p-around_large" style="height: 100%;">
+          <div class="slds-text-heading_medium slds-m-bottom_large title-gradient">Overall Income Distribution</div>
+          <p class="slds-m-bottom_medium text-muted">Where your gross income goes after applying deductions and taxes.</p>
+          <div class="chart-container doughnut-container">
+            <canvas baseChart 
+              [data]="doughnutChartData" 
+              [options]="doughnutChartOptions" 
+              [type]="'doughnut'">
+            </canvas>
+          </div>
+        </div>
+      </div>
+      
     </div>
   `,
   styles: [`
@@ -28,7 +50,9 @@ import { TaxResult } from '../../models/tax-data.model';
       -webkit-backdrop-filter: blur(16px);
       border-radius: 16px;
       border: 1px solid rgba(255, 255, 255, 0.4);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
     }
     
     .title-gradient {
@@ -38,10 +62,22 @@ import { TaxResult } from '../../models/tax-data.model';
       font-weight: 700;
     }
 
+    .text-muted {
+      color: #718096;
+      font-size: 0.95rem;
+    }
+
     .chart-container {
+      flex: 1;
+      position: relative;
+      min-height: 300px;
       display: flex;
+      align-items: center;
       justify-content: center;
-      max-width: 500px;
+    }
+    
+    .doughnut-container {
+      max-width: 350px;
       margin: 0 auto;
     }
   `]
@@ -49,62 +85,60 @@ import { TaxResult } from '../../models/tax-data.model';
 export class TaxChartsComponent implements OnChanges {
   @Input() regime: TaxResult | null = null;
 
-  public doughnutChartOptions: ChartConfiguration['options'] = {
+  public doughnutChartOptions: ChartConfiguration<'doughnut'>['options'] = {
     responsive: true,
+    maintainAspectRatio: false,
     plugins: {
-      legend: {
-        position: 'bottom',
-        labels: {
-          font: {
-            family: "'Inter', sans-serif",
-            size: 14,
-            weight: '600'
-          },
-          color: '#4a5568'
-        }
-      },
-      tooltip: {
-        backgroundColor: 'rgba(0, 0, 0, 0.8)',
-        titleFont: { size: 14, family: "'Inter', sans-serif" },
-        bodyFont: { size: 14, family: "'Inter', sans-serif" },
-        padding: 12,
-        cornerRadius: 8
-      }
+      legend: { position: 'bottom', labels: { font: { family: "'Inter', sans-serif" } } },
+      tooltip: { padding: 12, cornerRadius: 8 }
     },
     cutout: '65%'
   };
 
-  public doughnutChartData: ChartData<'doughnut'> = {
-    labels: ['Net Take-home Income', 'Standard Deduction', 'Tax Liability'],
-    datasets: [
-      { 
-        data: [0, 0, 0], 
-        backgroundColor: ['#4bca81', '#667eea', '#e53e3e'],
-        borderWidth: 0,
-        hoverOffset: 10
-      }
-    ]
+  public barChartOptions: ChartConfiguration<'bar'>['options'] = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { padding: 12, cornerRadius: 8 }
+    },
+    scales: {
+      y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+      x: { grid: { display: false } }
+    }
   };
+
+  public doughnutChartData: ChartData<'doughnut'> = { labels: [], datasets: [] };
+  public barChartData: ChartData<'bar'> = { labels: [], datasets: [] };
 
   ngOnChanges(): void {
     if (this.regime) {
+      // Setup Doughnut Chart
       const netIncome = this.regime.grossIncome - this.regime.standardDeduction - this.regime.totalTaxLiability;
-      
       this.doughnutChartData = {
-        labels: ['Net Take-home Income', 'Standard Deduction', 'Tax Liability'],
-        datasets: [
-          { 
-            data: [
-              Math.max(0, netIncome), 
-              this.regime.standardDeduction, 
-              this.regime.totalTaxLiability
-            ], 
-            backgroundColor: ['#4bca81', '#667eea', '#e53e3e'],
-            borderWidth: 0,
-            hoverOffset: 10
-          }
-        ]
+        labels: ['Net Take-home Income', 'Standard Deduction', 'Total Tax Paid'],
+        datasets: [{ 
+          data: [Math.max(0, netIncome), this.regime.standardDeduction, this.regime.totalTaxLiability], 
+          backgroundColor: ['#4bca81', '#667eea', '#e53e3e'],
+          borderWidth: 0,
+          hoverOffset: 5
+        }]
       };
+
+      // Setup Bar Chart
+      if (this.regime.slabBreakdown) {
+        this.barChartData = {
+          labels: this.regime.slabBreakdown.map(s => s.label),
+          datasets: [{
+            label: 'Tax Amount (₹)',
+            data: this.regime.slabBreakdown.map(s => s.amount),
+            backgroundColor: 'rgba(102, 126, 234, 0.8)',
+            borderColor: 'rgba(118, 75, 162, 1)',
+            borderWidth: 1,
+            borderRadius: 6
+          }]
+        };
+      }
     }
   }
 }
