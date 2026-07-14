@@ -26,7 +26,6 @@ import { TaxResult } from '../../models/tax-data.model';
             </div>
             
             <div class="info-tooltip slds-m-top_medium">
-              <span class="slds-icon_container slds-icon-utility-info slds-m-right_x-small"></span>
               You pay approx. ₹{{ (regime.totalTaxLiability / 100).toFixed(0) }} in tax for every ₹100 earned.
             </div>
           </div>
@@ -35,14 +34,14 @@ import { TaxResult } from '../../models/tax-data.model';
         <!-- Breakdown Details -->
         <div class="slds-col slds-size_1-of-1 slds-large-size_2-of-3 slds-m-bottom_large">
           <div class="breakdown-card">
-            <div class="slds-text-heading_small slds-m-bottom_large title-gradient">Tax Calculation Breakdown</div>
+            <div class="slds-text-heading_small slds-m-bottom_large title-gradient">Financial Summary</div>
             
             <dl class="custom-dl">
               <div class="dl-row">
                 <dt>Gross Income</dt>
                 <dd>{{ regime.grossIncome | currency:'INR':'symbol':'1.0-0' }}</dd>
               </div>
-              <div class="dl-row text-red">
+              <div class="dl-row text-red" *ngIf="regime.taxpayerType === 'individual'">
                 <dt>Standard Deduction</dt>
                 <dd>- {{ regime.standardDeduction | currency:'INR':'symbol':'1.0-0' }}</dd>
               </div>
@@ -52,10 +51,10 @@ import { TaxResult } from '../../models/tax-data.model';
               </div>
               
               <div class="dl-row slds-m-top_large">
-                <dt>Tax on Income (Before Relief)</dt>
+                <dt>Base Tax on Income</dt>
                 <dd>{{ regime.taxOnIncome + regime.rebate87A | currency:'INR':'symbol':'1.0-0' }}</dd>
               </div>
-              <div class="dl-row text-green">
+              <div class="dl-row text-green" *ngIf="regime.taxpayerType === 'individual'">
                 <dt>
                   Rebate 87A 
                   <span *ngIf="regime.rebate87A === 0" class="mini-hint">(Income > 7L)</span>
@@ -75,6 +74,24 @@ import { TaxResult } from '../../models/tax-data.model';
         </div>
 
       </div>
+
+      <!-- V4: Dynamic Calculation Explainer -->
+      <div class="slds-grid slds-wrap slds-m-top_medium">
+        <div class="slds-col slds-size_1-of-1">
+          <div class="explainer-card">
+            <div class="explainer-header title-gradient slds-m-bottom_medium">
+              <span class="slds-m-right_x-small">📋</span> How did we get these numbers? (Step-by-Step)
+            </div>
+            <ul class="explainer-list">
+              <li *ngIf="regime.explanation.length === 0">Enter details to see computation explanation.</li>
+              <li *ngFor="let step of regime.explanation; let idx = index" class="explainer-step">
+                <div class="step-num">{{ idx + 1 }}</div>
+                <div class="step-text">{{ step }}</div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
     </div>
   `,
   styles: [`
@@ -88,9 +105,7 @@ import { TaxResult } from '../../models/tax-data.model';
       display: flex;
       flex-direction: column;
       justify-content: center;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-      position: relative;
-      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
     }
 
     .highlight-title {
@@ -121,8 +136,8 @@ import { TaxResult } from '../../models/tax-data.model';
 
     .highlight-rate {
       display: inline-block;
-      background: rgba(102, 126, 234, 0.2);
-      border: 1px solid rgba(102, 126, 234, 0.5);
+      background: rgba(102, 126, 234, 0.15);
+      border: 1px solid rgba(102, 126, 234, 0.4);
       padding: 8px 16px;
       border-radius: 20px;
       font-weight: 600;
@@ -142,7 +157,7 @@ import { TaxResult } from '../../models/tax-data.model';
       border: 1px solid rgba(0, 0, 0, 0.05);
       padding: 32px;
       height: 100%;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.02);
     }
 
     .title-gradient {
@@ -168,8 +183,6 @@ import { TaxResult } from '../../models/tax-data.model';
 
     .dl-row dt {
       font-weight: 500;
-      display: flex;
-      align-items: center;
     }
 
     .dl-row dd {
@@ -194,6 +207,59 @@ import { TaxResult } from '../../models/tax-data.model';
       margin-left: 8px;
       font-weight: 600;
       color: #718096;
+    }
+
+    .explainer-card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.02);
+    }
+
+    .explainer-header {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .explainer-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .explainer-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      background: #f7fafc;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border-left: 4px solid #667eea;
+    }
+
+    .step-num {
+      background: #667eea;
+      color: white;
+      font-weight: 800;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .step-text {
+      font-size: 0.95rem;
+      color: #2d3748;
+      line-height: 1.5;
+      font-weight: 500;
     }
 
     .text-red { color: #e53e3e; }

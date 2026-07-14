@@ -11,11 +11,12 @@ import { TaxResult } from '../../models/tax-data.model';
   template: `
     <div *ngIf="regime" class="slds-grid slds-gutters slds-wrap">
       
-      <!-- Slab Breakdown Bar Chart -->
-      <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-m-bottom_x-large">
+      <!-- Slab Breakdown Bar Chart (Only for Individuals) -->
+      <div class="slds-col slds-size_1-of-1 slds-m-bottom_x-large"
+           [ngClass]="{'slds-large-size_1-of-2': regime.taxpayerType === 'individual', 'slds-hide': regime.taxpayerType !== 'individual'}">
         <div class="glass-panel slds-p-around_large" style="height: 100%;">
           <div class="slds-text-heading_medium slds-m-bottom_large title-gradient">Tax by Income Slab</div>
-          <p class="slds-m-bottom_medium text-muted">A breakdown of the tax you are paying in each specific tax bracket.</p>
+          <p class="slds-m-bottom_medium text-muted">A progressive breakdown of the tax you are paying in each slab bracket.</p>
           <div class="chart-container">
             <canvas baseChart 
               [data]="barChartData" 
@@ -27,10 +28,11 @@ import { TaxResult } from '../../models/tax-data.model';
       </div>
 
       <!-- Overall Income Distribution Doughnut Chart -->
-      <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-m-bottom_x-large">
+      <div class="slds-col slds-size_1-of-1 slds-m-bottom_x-large"
+           [ngClass]="{'slds-large-size_1-of-2': regime.taxpayerType === 'individual', 'slds-large-size_1-of-1': regime.taxpayerType !== 'individual'}">
         <div class="glass-panel slds-p-around_large" style="height: 100%;">
           <div class="slds-text-heading_medium slds-m-bottom_large title-gradient">Overall Income Distribution</div>
-          <p class="slds-m-bottom_medium text-muted">Where your gross income goes after applying deductions and taxes.</p>
+          <p class="slds-m-bottom_medium text-muted">Comparison of net take-home income vs standard deductions and total taxes paid.</p>
           <div class="chart-container doughnut-container">
             <canvas baseChart 
               [data]="doughnutChartData" 
@@ -45,7 +47,7 @@ import { TaxResult } from '../../models/tax-data.model';
   `,
   styles: [`
     .glass-panel {
-      background: rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.75);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-radius: 16px;
@@ -125,8 +127,8 @@ export class TaxChartsComponent implements OnChanges {
         }]
       };
 
-      // Setup Bar Chart
-      if (this.regime.slabBreakdown) {
+      // Setup Bar Chart (progressive slab breakdown, only if Individual)
+      if (this.regime.taxpayerType === 'individual' && this.regime.slabBreakdown) {
         this.barChartData = {
           labels: this.regime.slabBreakdown.map(s => s.label),
           datasets: [{

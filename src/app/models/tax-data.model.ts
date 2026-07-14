@@ -1,4 +1,7 @@
+export type TaxpayerType = 'individual' | 'llp_partnership' | 'company_115baa' | 'company_standard';
+
 export interface IncomeDetails {
+  taxpayerType: TaxpayerType;
   financialYear: string;
   salaryIncome: number;
   businessIncome: number;
@@ -14,6 +17,7 @@ export interface SlabBreakdown {
 }
 
 export interface TaxResult {
+  taxpayerType: TaxpayerType;
   grossIncome: number;
   standardDeduction: number;
   taxableIncome: number;
@@ -25,4 +29,5 @@ export interface TaxResult {
   monthlyTaxLiability: number;
   effectiveTaxRate: number;
   slabBreakdown: SlabBreakdown[];
+  explanation: string[];
 }
