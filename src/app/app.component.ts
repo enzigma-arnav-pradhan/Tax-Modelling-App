@@ -1,26 +1,30 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TaxInputComponent } from './components/tax-input/tax-input.component';
-import { TaxSummaryComponent } from './components/tax-summary/tax-summary.component';
-import { TaxChartsComponent } from './components/tax-charts/tax-charts.component';
-import { TaxCalculatorService } from './services/tax-calculator.service';
-import { IncomeDetails, TaxResult } from './models/tax-data.model';
+import { DashboardComponent } from './features/dashboard/dashboard.component';
+import { IndividualTaxComponent } from './features/individual-tax/individual-tax.component';
+import { BusinessTaxComponent } from './features/business-tax/business-tax.component';
+import { TaxComparisonComponent } from './features/tax-comparison/tax-comparison.component';
+import { MethodologyComponent } from './features/methodology/methodology.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, TaxInputComponent, TaxSummaryComponent, TaxChartsComponent],
+  imports: [
+    CommonModule,
+    DashboardComponent,
+    IndividualTaxComponent,
+    BusinessTaxComponent,
+    TaxComparisonComponent,
+    MethodologyComponent
+  ],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })
 export class AppComponent {
-  title = 'Tax Modelling App';
-  
-  taxResult: TaxResult | null = null;
+  title = 'India Tax Modelling App';
+  activeView: string = 'dashboard'; // Default view
 
-  constructor(private taxService: TaxCalculatorService) {}
-
-  onCompute(income: IncomeDetails) {
-    this.taxResult = this.taxService.calculateTax(income);
+  setView(view: string) {
+    this.activeView = view;
   }
 }
